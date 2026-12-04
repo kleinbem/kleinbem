@@ -8,8 +8,8 @@ set -euo pipefail
 TEMP_FILE=$(mktemp)
 trap 'rm -f "$TEMP_FILE"' EXIT
 
-# Find all version assignments (platformToolsVersion, cmdLineToolsVersion, etc.)
-grep -r "Version\s*=\s*\"[0-9]" . --include="*.nix" 2>/dev/null | \
+# Find all version assignments (platformToolsVersion, cmdLineToolsVersion, etc.), excluding commented lines
+grep -r "^[[:space:]]*[^#[:space:]].*Version[[:space:]]*=[[:space:]]*\"[0-9]" . --include="*.nix" 2>/dev/null | \
   grep -E "(platform|build|tools|cmdLine).*Version" > "$TEMP_FILE" || true
 
 if [ ! -s "$TEMP_FILE" ]; then
@@ -23,8 +23,8 @@ drift_found=0
 while IFS=: read -r file assignment; do
   # Full attribute name, e.g. platformToolsVersion; empty when the line isn't an assignment.
   package=$(echo "$assignment" | sed -nE 's/.*\b([A-Za-z_][A-Za-z0-9_]*Version)[[:space:]]*=.*/\1/p')
-  # Extract version (between quotes)
-  version=$(echo "$assignment" | sed -E 's/.*"([^"]+)".*/\1/')
+  # Extract version (quoted value immediately after the selected attribute's equals sign)
+  version=$(echo "$assignment" | sed -nE 's/.*\b[A-Za-z_][A-Za-z0-9_]*Version[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p')
 
   if [ -z "$package" ] || [ -z "$version" ]; then
     continue

@@ -21,9 +21,12 @@ find_root() {
 ROOT="${ROOT:-$(find_root)}"
 SCRIPT_SRC="$ROOT/kleinbem/tools/jj-fleet.sh"
 FLAKE_SRC="$ROOT/kleinbem/flake.nix"
-# Per-user cache: the path read back here gets exec'd, so it must not be writable by others.
+LOCK_SRC="$ROOT/kleinbem/flake.lock"
+# Per-user cache: scope key to canonical workspace root so separate checkouts never collide.
+ROOT_CANONICAL="$(cd "$ROOT" && pwd -P)"
+ROOT_HASH=$(printf '%s' "$ROOT_CANONICAL" | sha256sum | cut -d' ' -f1)
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/kleinbem"
-CACHE_FILE="$CACHE_DIR/jj-fleet-store-path"
+CACHE_FILE="$CACHE_DIR/jj-fleet-store-path-${ROOT_HASH:0:12}"
 # shellcheck disable=SC2174 # only the kleinbem dir itself needs 700
 mkdir -p -m 700 "$CACHE_DIR" 2>/dev/null || true
 cache_ok=0
@@ -38,7 +41,8 @@ if [ "$cache_ok" -eq 1 ] && [ -f "$CACHE_FILE" ] && [ -O "$CACHE_FILE" ] \
     if [[ "$cached_path" =~ ^/nix/store/[a-z0-9]{32}-[^/]+$ ]] \
         && [ -x "$cached_path/bin/jj-fleet" ] \
         && [ "$CACHE_FILE" -nt "$SCRIPT_SRC" ] \
-        && [ "$CACHE_FILE" -nt "$FLAKE_SRC" ]; then
+        && [ "$CACHE_FILE" -nt "$FLAKE_SRC" ] \
+        && { [ ! -e "$LOCK_SRC" ] || [ "$CACHE_FILE" -nt "$LOCK_SRC" ]; }; then
         use_cache=1
     fi
 fi
@@ -46,9 +50,15 @@ fi
 if [ "$use_cache" -eq 1 ]; then
     binary="$cached_path/bin/jj-fleet"
 else
+    pre_script_stat=$(stat -c '%Y:%s' "$SCRIPT_SRC" 2>/dev/null || true)
+    pre_flake_stat=$(stat -c '%Y:%s' "$FLAKE_SRC" 2>/dev/null || true)
     store_path=$(nix build "$ROOT/kleinbem#jj-fleet" --no-link --print-out-paths)
-    # Best effort: a fresh 0600 file renamed into place; a failed write must not block the run.
-    if [ "$cache_ok" -eq 1 ]; then
+    post_script_stat=$(stat -c '%Y:%s' "$SCRIPT_SRC" 2>/dev/null || true)
+    post_flake_stat=$(stat -c '%Y:%s' "$FLAKE_SRC" 2>/dev/null || true)
+    # Best effort: publish cache only if sources did not change during the build.
+    if [ "$cache_ok" -eq 1 ] \
+        && [ "$pre_script_stat" = "$post_script_stat" ] \
+        && [ "$pre_flake_stat" = "$post_flake_stat" ]; then
         { tmp=$(mktemp "$CACHE_DIR/.jj-fleet-store-path.XXXXXX") \
             && echo "$store_path" >"$tmp" && mv -f "$tmp" "$CACHE_FILE"; } 2>/dev/null \
             || rm -f "${tmp:-}"

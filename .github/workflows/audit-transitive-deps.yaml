@@ -53,8 +53,16 @@ jobs:
           if [ -f "$repo_dir/flake.lock" ]; then
             set -o pipefail
             old_lock=""
-            if git -C "$repo_dir" rev-parse HEAD~1 >/dev/null 2>&1; then
-              if git -C "$repo_dir" show HEAD~1:flake.lock > "$repo_dir/old-flake.lock" 2>/dev/null; then
+            base_ref="HEAD~1"
+            if [ "${{ github.event_name }}" = "schedule" ]; then
+              # On scheduled runs, compare against the previous commit that modified flake.lock.
+              prev_lock_commit=$(git -C "$repo_dir" log -n 1 --skip=1 --format=%H -- flake.lock 2>/dev/null || true)
+              if [ -n "$prev_lock_commit" ]; then
+                base_ref="$prev_lock_commit"
+              fi
+            fi
+            if git -C "$repo_dir" rev-parse "$base_ref" >/dev/null 2>&1; then
+              if git -C "$repo_dir" show "$base_ref:flake.lock" > "$repo_dir/old-flake.lock" 2>/dev/null; then
                 old_lock="$repo_dir/old-flake.lock"
               fi
             fi
@@ -72,7 +80,7 @@ jobs:
           fi
 
       - name: Comment on PR if breaking changes detected
-        if: github.event_name == 'pull_request' && steps.audit.outputs.has_breaking_changes == 'true'
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.audit.outputs.has_breaking_changes == 'true'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
@@ -84,6 +92,16 @@ jobs:
               repo: context.repo.repo,
               body: `## ⚠️ Transitive Dependency Alert (${{ matrix.repo }})\n\n\`\`\`\n${log}\n\`\`\``
             });
+
+      - name: Write job summary on fork PR breaking changes
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && steps.audit.outputs.has_breaking_changes == 'true'
+        run: |
+          {
+            echo "## ⚠️ Transitive Dependency Alert (${{ matrix.repo }})"
+            echo '```'
+            cat "audit-${{ matrix.repo }}.log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Archive audit logs
         if: always()

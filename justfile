@@ -65,14 +65,16 @@ agent repo name="" runner="claude" *args:
 #   just in nix-config nixos::switch
 #   just in openwrt-config check core-gateway
 [group("Main")]
+[positional-arguments]
 in repo *args:
     #!/usr/bin/env bash
     set -euo pipefail
     # repo-path also finds repos under sibling orgs (kleinbem-dev/<repo>).
-    dir="$(ROOT="{{ROOT}}" bash "{{ROOT}}/kleinbem/tools/jj-fleet.sh" repo-path "{{repo}}")"
-    [ -d "$dir" ] || { echo "in: $dir does not exist; run 'just bootstrap {{repo}}'" >&2; exit 1; }
+    dir="$(ROOT="{{ROOT}}" bash "{{ROOT}}/kleinbem/tools/jj-fleet.sh" repo-path "$1")"
+    [ -d "$dir" ] || { echo "in: $dir does not exist; run 'just bootstrap $1'" >&2; exit 1; }
+    shift
     cd "$dir"
-    exec just {{args}}
+    exec just "$@"
 
 # Unit tests for the shared tooling in tools/; fast, touches no real repo.
 [group("Main")]
@@ -81,7 +83,7 @@ test:
     set -e
     failed=0
     # This checkout's own tests, so agent workspaces test their changes.
-    for t in {{justfile_directory()}}/tests/test-*.sh; do
+    for t in "{{justfile_directory()}}"/tests/test-*.sh; do
         echo "── $(basename "$t") ──"
         bash "$t" || failed=1
         echo

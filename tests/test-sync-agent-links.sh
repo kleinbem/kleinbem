@@ -85,6 +85,10 @@ rc=0
 bash "$SCRIPT" "$tmp" "repo-a" >/dev/null || rc=$?
 assert_empty "$(readlink "$tmp/repo-a/CLAUDE.md" || true)" \
     "hardlink to AGENTS.md left alone"
+[ "$tmp/repo-a/CLAUDE.md" -ef "$tmp/repo-a/AGENTS.md" ] || {
+    echo "FAIL: CLAUDE.md and AGENTS.md should still be hardlinked" >&2
+    exit 1
+}
 assert_eq "1" "$rc" "hardlink causes exit 1"
 
 # Sibling org repo (e.g. kleinbem-dev), with both repo and repo-dev existing

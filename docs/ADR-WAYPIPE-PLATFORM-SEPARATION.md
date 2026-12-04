@@ -86,11 +86,11 @@
 ### Files Modified
 - `nix-config/modules/nixos/core.nix` - Conditional waypipe inclusion
 
-### Affected Systems
-- **x86_64-linux:** ✓ Waypipe still included
+### Affected Systems (historical — reverted 2026-11-12, waypipe now included on all hosts)
+- **x86_64-linux:** ✓ Waypipe included
   - mac-mini: Available for SSH remote Wayland forwarding
   - nixos-nvme: Available for debugging
-- **aarch64-linux:** ✗ Waypipe excluded
+- **aarch64-linux:** ✗ Waypipe was excluded while this ADR was in force (now ✓ included)
   - orin-nano: Headless; no GUI needed
   - core-pi: Headless; no GUI needed
   - hass-pi: Headless; no GUI needed
