@@ -45,7 +45,9 @@ resolve_repo_dir() {
     fi
     local url=""
     if [ -f "$root/kleinbem/repos.nix" ]; then
-        url=$(sed -nE 's/^[[:space:]]*"?'"$name"'"?[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' "$root/kleinbem/repos.nix")
+        local escaped_name
+        escaped_name=$(printf '%s' "$name" | sed 's/[][\\.^$*+?(){}|/]/\\&/g')
+        url=$(sed -nE 's/^[[:space:]]*"?'"$escaped_name"'"?[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' "$root/kleinbem/repos.nix")
     fi
     url="${url#git@github.com:}"
     url="${url#https://github.com/}"

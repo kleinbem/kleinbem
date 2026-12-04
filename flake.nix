@@ -29,6 +29,7 @@
           pkgs.gnused
           pkgs.jujutsu
           pkgs.git
+          pkgs.openssh
           pkgs.nix
           pkgs.gum
           pkgs.gh

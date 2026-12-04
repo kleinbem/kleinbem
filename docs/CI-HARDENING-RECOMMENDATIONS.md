@@ -12,14 +12,14 @@
 **Problem:** Android SDK version 36.0.1 was pinned in two places but only discovered by CI failure. Both needed manual updating.
 
 **Recommendation:**
-- Add `just maintenance::audit-versions` recipe that scans for pinned versions in the fleet
+- Add `just audit-versions` recipe that scans for pinned versions in the fleet
 - Check against nixpkgs to flag soon-to-be-unavailable versions
 - Run weekly; alert on findings
 
 **Example:**
 ```bash
 # Would detect: platformToolsVersion = "36.0.1" (nixpkgs only has 37.0.1)
-just maintenance::audit-versions android
+just audit-versions android
 ```
 
 **Effort:** Low (1-2 hours to implement)  
@@ -36,11 +36,11 @@ just maintenance::audit-versions android
 - Auto-generate from NixOS configurations using `lib.mkIf` patterns
 - Reference in architecture docs
 
-**Example entry:**
+**Example entry (historical — waypipe exclusion reverted 2026-11-12):**
 ```markdown
 | Package | x86_64 | aarch64 | Reason |
 |---------|--------|---------|--------|
-| waypipe | ✅     | ❌      | SSH remote Wayland forwarding (desktop only) |
+| waypipe | ✅     | ❌      | Historical: SSH remote Wayland forwarding (desktop only) |
 | ollama  | ✅     | ✅      | AI inference (both) |
 ```
 

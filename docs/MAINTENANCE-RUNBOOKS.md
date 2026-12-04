@@ -38,7 +38,7 @@ just audit-versions android
 ### Step 2: Find All Occurrences
 
 ```bash
-grep -r "platformToolsVersion.*36" nix-* --include="*.nix"
+grep -r "platformToolsVersion" nix-* --include="*.nix"
 # Returns all locations where version is pinned
 ```
 
@@ -131,7 +131,8 @@ error[E0609]: no field `queue_family_tx_index` on type `&mut AVVulkanDeviceConte
 **Option B: Wait for downstream update**
 ```bash
 # If newer version available in nixpkgs
-nixpkgs has waypipe 0.12.0 with FFmpeg 9.0 support
+# e.g. nixpkgs-unstable ships waypipe 0.11.3 with the FFmpeg 9.0 fix from upstream 0.11.2,
+# while nixos-26.05 ships 0.11.0 without the fix
 # Pro: Full fix; all platforms work
 # Con: Requires nixpkgs update cycle
 ```
@@ -153,7 +154,8 @@ lib.optionals (pkgs.stdenv.hostPlatform.system != "aarch64-linux") [
   waypipe
 ]
 
-# Test the affected platform (from nix-config/); prints false when waypipe is excluded
+# Historical example (reverted 2026-11-12; waypipe is now included on every host):
+# Test the affected platform (from nix-config/); printed false while waypipe was excluded
 nix eval '.#nixosConfigurations.orin-nano.config.environment.systemPackages' \
   --apply 'ps: builtins.any (p: (p.pname or "") == "waypipe") ps'
 ```

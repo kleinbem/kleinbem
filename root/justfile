@@ -26,7 +26,7 @@ abandon-merged *args="":
 
 [group("Main")]
 diff-all filter="" *args="":
-    @just jj::diff-all {{filter}} {{args}}
+    @just jj::diff-all "{{filter}}" {{args}}
 
 [group("Main")]
 remote-status filter="":
@@ -88,14 +88,16 @@ init-bookmarks filter="":
 #   just in openwrt-config check core-gateway
 # Pass-through to any repo's own justfile (locates in $ROOT or sibling orgs)
 [group("Main")]
+[positional-arguments]
 in repo *args:
     #!/usr/bin/env bash
     set -euo pipefail
     root="{{ROOT}}"
-    repo="{{repo}}"
+    repo="$1"
+    shift
     dir="$(ROOT="$root" bash "$root/kleinbem/tools/jj-fleet.sh" repo-path "$repo")"
     cd "$dir"
-    exec just {{args}}
+    exec just "$@"
 
 [group("Maintenance")]
 audit-versions filter="":

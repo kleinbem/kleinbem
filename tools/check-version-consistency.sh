@@ -8,9 +8,17 @@ set -euo pipefail
 TEMP_FILE=$(mktemp)
 trap 'rm -f "$TEMP_FILE"' EXIT
 
-# Find all version assignments (platformToolsVersion, cmdLineToolsVersion, etc.)
-grep -r "Version\s*=\s*\"[0-9]" . --include="*.nix" 2>/dev/null | \
-  grep -E "(platform|build|tools|cmdLine).*Version" > "$TEMP_FILE" || true
+# Find all version assignments (platformToolsVersion, cmdLineToolsVersion, etc.), excluding # and /* ... */ comments
+python3 - <<'PY' > "$TEMP_FILE"
+import pathlib, re
+block_re = re.compile(r"/\*.*?\*/", re.DOTALL)
+line_re = re.compile(r"^\s*([^#\s].*\b(?:platform|build|tools|cmdLine)[A-Za-z0-9_]*Version\s*=\s*\"[0-9][^\"]*\")")
+for p in sorted(pathlib.Path(".").rglob("*.nix")):
+    text = block_re.sub(lambda m: "\n" * m.group(0).count("\n"), p.read_text(errors="replace"))
+    for line in text.splitlines():
+        if line_re.match(line):
+            print(f"{p}:{line}")
+PY
 
 if [ ! -s "$TEMP_FILE" ]; then
   exit 0  # No version pins found, all good
@@ -23,8 +31,8 @@ drift_found=0
 while IFS=: read -r file assignment; do
   # Full attribute name, e.g. platformToolsVersion; empty when the line isn't an assignment.
   package=$(echo "$assignment" | sed -nE 's/.*\b([A-Za-z_][A-Za-z0-9_]*Version)[[:space:]]*=.*/\1/p')
-  # Extract version (between quotes)
-  version=$(echo "$assignment" | sed -E 's/.*"([^"]+)".*/\1/')
+  # Extract version (quoted value immediately after the selected attribute's equals sign)
+  version=$(echo "$assignment" | sed -nE "s/.*\\b${package}[[:space:]]*=[[:space:]]*\"([^\"]+)\".*/\1/p")
 
   if [ -z "$package" ] || [ -z "$version" ]; then
     continue

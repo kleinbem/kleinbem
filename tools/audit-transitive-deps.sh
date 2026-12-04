@@ -73,7 +73,11 @@ audit_transitive_deps() {
   echo "   nixpkgs rev: $current_rev"
   echo ""
 
-  local has_changes=0 evaluated=0 compared=0 must_compare=0
+  local has_changes=0 evaluated=0 compared=0 must_compare=0 skipped_compare=0
+  if [ -n "$OLD_LOCK" ] && [ ! -f "$OLD_LOCK" ]; then
+    echo "❌ Supplied old lockfile does not exist: $OLD_LOCK" >&2
+    return 2
+  fi
 
   for pkg in "${WATCH_PACKAGES[@]}"; do
     local current_version
@@ -81,6 +85,7 @@ audit_transitive_deps() {
 
     if [ -z "$current_version" ] || [ "$current_version" = "unknown" ]; then
       echo "⚠️  $pkg: could not evaluate version at $current_rev, skipped" >&2
+      skipped_compare=1
       continue
     fi
     evaluated=$((evaluated + 1))
@@ -96,6 +101,7 @@ audit_transitive_deps() {
       if [ -z "$old_rev" ]; then
         echo "⚠️  could not read the nixpkgs revision from $OLD_LOCK, $pkg not compared" >&2
         must_compare=1
+        skipped_compare=1
       elif [ "$old_rev" != "$current_rev" ]; then
         must_compare=1
         local old_version
@@ -103,6 +109,7 @@ audit_transitive_deps() {
 
         if [ -z "$old_version" ] || [ "$old_version" = "unknown" ]; then
           echo "⚠️  $pkg: could not evaluate version at $old_rev, not compared" >&2
+          skipped_compare=1
         else
           compared=$((compared + 1))
           local old_major
@@ -125,9 +132,9 @@ audit_transitive_deps() {
     echo "❌ No watched package version could be evaluated; the audit did not run" >&2
     return 2
   fi
-  # An old lock with a different nixpkgs rev must yield at least one comparison.
-  if [ "$must_compare" -eq 1 ] && [ "$compared" -eq 0 ]; then
-    echo "❌ No version could be compared against $OLD_LOCK; the audit did not run" >&2
+  # An old lock with a different nixpkgs rev must yield complete comparisons.
+  if [ "$must_compare" -eq 1 ] && { [ "$compared" -eq 0 ] || [ "$skipped_compare" -eq 1 ]; }; then
+    echo "❌ Incomplete version comparison against $OLD_LOCK; the audit did not run cleanly" >&2
     return 2
   fi
 

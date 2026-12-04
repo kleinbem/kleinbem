@@ -36,7 +36,7 @@ for f in AGENTS.md CLAUDE.md justfile .envrc; do
             echo "  ✓ $f (same content, replaced with link)"
         else
             echo "  ! $f: local file differs from $target; left alone."
-            echo "    Move any local changes into kleinbem/root/$f, then: ln -sfn $target $link"
+            echo "    Move any local changes into kleinbem/root/$f, then: $(printf 'ln -sfn %q %q' "$target" "$link")"
             status=1
         fi
     else

@@ -69,19 +69,19 @@ hub:
 # Per repo: change id, @ state and commits ahead of origin/main.
 [group("Status")]
 status-all filter="":
-    @ROOT={{ROOT}} bash {{ROOT}}/kleinbem/tools/run-jj-fleet.sh status-all {{filter}}
+    @ROOT="{{ROOT}}" bash "{{ROOT}}/kleinbem/tools/run-jj-fleet.sh" status-all "{{filter}}"
 
 # Flags: --local skips GitHub, --strict exits 1 when anything is unclean.
 
 # Is the fleet clean enough to start new work? One row per repo plus a verdict.
 [group("Status")]
 clean *args="":
-    @ROOT={{ROOT}} bash {{ROOT}}/kleinbem/tools/run-jj-fleet.sh clean {{args}}
+    @ROOT="{{ROOT}}" bash "{{ROOT}}/kleinbem/tools/run-jj-fleet.sh" clean {{args}}
 
 # GitHub dashboard per repo: origin/main SHA, CI status, open PRs and issues (~6s).
 [group("Status")]
 remote-status filter="":
-    @ROOT={{ROOT}} bash {{ROOT}}/kleinbem/tools/run-jj-fleet.sh remote-status {{filter}}
+    @ROOT="{{ROOT}}" bash "{{ROOT}}/kleinbem/tools/run-jj-fleet.sh" remote-status "{{filter}}"
 
 # Every open PR across the scope as a flat table.
 [group("Status")]
@@ -96,7 +96,7 @@ remote-ci limit="5" filter="":
 # Working-copy diff of every dirty repo; extra args go to `jj diff`.
 [group("Status")]
 diff-all filter="" *args="":
-    @ROOT={{ROOT}} bash {{ROOT}}/kleinbem/tools/run-jj-fleet.sh diff-all {{filter}} {{args}}
+    @ROOT="{{ROOT}}" bash "{{ROOT}}/kleinbem/tools/run-jj-fleet.sh" diff-all "{{filter}}" {{args}}
 
 # Only unsigned commits fail (GitHub rejects them); unverified ones are only flagged.
 
@@ -216,7 +216,7 @@ branch-all name filter="":
 # Create a workspace for one repo and print the path to cd into.
 [group("Agent workspaces")]
 ws-new repo name="" *args="":
-    @ROOT={{ROOT}} bash {{ROOT}}/kleinbem/tools/run-jj-fleet.sh workspace-new {{repo}} {{name}} {{args}}
+    @ROOT="{{ROOT}}" bash "{{ROOT}}/kleinbem/tools/run-jj-fleet.sh" workspace-new "{{repo}}" "{{name}}" {{args}}
 
 # List every open agent workspace fleet-wide (or filtered) with its @ state.
 [group("Agent workspaces")]
@@ -285,24 +285,21 @@ agent repo name="" runner="claude" *args:
             ;;
     esac
 
+    if [ -L "$WS_DIR" ]; then
+        echo "❌ Existing directory $WS_DIR is a symbolic link, refusing to reuse" >&2
+        exit 1
+    fi
     if [ -d "$WS_DIR" ]; then
         if ! WS_ROOT="$(cd "$WS_DIR" && jj workspace root 2>/dev/null)"; then
             echo "❌ Existing directory $WS_DIR is not a valid Jujutsu workspace" >&2
             exit 1
         fi
         WS_CANONICAL="$(cd "$WS_DIR" && pwd -P)"
-        WORKSPACE_NAMES="$(cd "$REPO_DIR" && jj workspace list -T 'name ++ "\n"' 2>/dev/null)" || {
-            echo "❌ Could not inspect workspaces for $REPO" >&2
-            exit 1
-        }
-        case $'\n'"$WORKSPACE_NAMES"$'\n' in
-            *$'\n'"$NAME"$'\n'*) ;;
-            *)
-                echo "❌ Existing directory $WS_DIR is not a workspace for $REPO" >&2
-                exit 1
-                ;;
-        esac
-        if [ "$WS_ROOT" != "$WS_CANONICAL" ]; then
+        REGISTERED_ROOT="$(cd "$REPO_DIR" && jj workspace root --name "$NAME" 2>/dev/null || true)"
+        EXPECTED_REPO="$(cd "$REPO_DIR/.jj/repo" 2>/dev/null && pwd -P || true)"
+        WS_REPO_PTR="$(cat "$WS_DIR/.jj/repo" 2>/dev/null || true)"
+        WS_REPO="$(cd "$WS_DIR/.jj" && cd "$WS_REPO_PTR" 2>/dev/null && pwd -P || true)"
+        if [ -z "$REGISTERED_ROOT" ] || [ -z "$EXPECTED_REPO" ] || [ "$WS_ROOT" != "$WS_CANONICAL" ] || [ "$REGISTERED_ROOT" != "$WS_CANONICAL" ] || [ "$WS_REPO" != "$EXPECTED_REPO" ]; then
             echo "❌ Existing directory $WS_DIR is not a valid Jujutsu workspace" >&2
             exit 1
         fi
@@ -321,7 +318,10 @@ agent repo name="" runner="claude" *args:
                 host="${OPENAI_BASE_URL:-}"
             fi
             if [ -z "$host" ] && [ -f "$HOME/.config/goose/config.yaml" ]; then
-                host=$(sed -nE 's/^[[:space:]]*"?OPENAI_HOST"?:?[[:space:]]+"?([^" ]+)"?.*/\1/p' "$HOME/.config/goose/config.yaml" 2>/dev/null || true)
+                host=$(sed -nE 's/^[[:space:]]*"?OPENAI_BASE_URL"?:?[[:space:]]+"?([^" ]+)"?.*/\1/p' "$HOME/.config/goose/config.yaml" 2>/dev/null || true)
+                if [ -z "$host" ]; then
+                    host=$(sed -nE 's/^[[:space:]]*"?OPENAI_HOST"?:?[[:space:]]+"?([^" ]+)"?.*/\1/p' "$HOME/.config/goose/config.yaml" 2>/dev/null || true)
+                fi
             fi
             case "$host" in
                 *@*)
