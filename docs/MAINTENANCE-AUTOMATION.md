@@ -59,7 +59,7 @@ just audit-transitive-deps nix-config
 #   openssl: 3.6.0
 ```
 
-To compare against an older lock, run from the workspace root directory containing both `kleinbem` and `nix-config`; CI passes the lock from `HEAD~1`:
+To compare against an older lock, run from the workspace root directory containing both `kleinbem` and `nix-config`; `pull_request` runs pass `HEAD~1`, while scheduled runs (Thursday 10:00 UTC) pass the second most recent commit that changed `flake.lock` (falling back to `HEAD~1`):
 ```bash
 git -C nix-config show HEAD~1:flake.lock > /tmp/old-flake.lock
 kleinbem/tools/audit-transitive-deps.sh nix-config /tmp/old-flake.lock

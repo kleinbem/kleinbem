@@ -50,15 +50,19 @@ fi
 if [ "$use_cache" -eq 1 ]; then
     binary="$cached_path/bin/jj-fleet"
 else
-    pre_script_stat=$(stat -c '%Y:%s' "$SCRIPT_SRC" 2>/dev/null || true)
-    pre_flake_stat=$(stat -c '%Y:%s' "$FLAKE_SRC" 2>/dev/null || true)
+    fingerprint() { [ -e "$1" ] && sha256sum "$1" | cut -d' ' -f1 || echo "missing"; }
+    pre_script_fp=$(fingerprint "$SCRIPT_SRC")
+    pre_flake_fp=$(fingerprint "$FLAKE_SRC")
+    pre_lock_fp=$(fingerprint "$LOCK_SRC")
     store_path=$(nix build "$ROOT/kleinbem#jj-fleet" --no-link --print-out-paths)
-    post_script_stat=$(stat -c '%Y:%s' "$SCRIPT_SRC" 2>/dev/null || true)
-    post_flake_stat=$(stat -c '%Y:%s' "$FLAKE_SRC" 2>/dev/null || true)
+    post_script_fp=$(fingerprint "$SCRIPT_SRC")
+    post_flake_fp=$(fingerprint "$FLAKE_SRC")
+    post_lock_fp=$(fingerprint "$LOCK_SRC")
     # Best effort: publish cache only if sources did not change during the build.
     if [ "$cache_ok" -eq 1 ] \
-        && [ "$pre_script_stat" = "$post_script_stat" ] \
-        && [ "$pre_flake_stat" = "$post_flake_stat" ]; then
+        && [ "$pre_script_fp" = "$post_script_fp" ] \
+        && [ "$pre_flake_fp" = "$post_flake_fp" ] \
+        && [ "$pre_lock_fp" = "$post_lock_fp" ]; then
         { tmp=$(mktemp "$CACHE_DIR/.jj-fleet-store-path.XXXXXX") \
             && echo "$store_path" >"$tmp" && mv -f "$tmp" "$CACHE_FILE"; } 2>/dev/null \
             || rm -f "${tmp:-}"

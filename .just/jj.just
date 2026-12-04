@@ -296,7 +296,10 @@ agent repo name="" runner="claude" *args:
         fi
         WS_CANONICAL="$(cd "$WS_DIR" && pwd -P)"
         REGISTERED_ROOT="$(cd "$REPO_DIR" && jj workspace root --name "$NAME" 2>/dev/null || true)"
-        if [ -z "$REGISTERED_ROOT" ] || [ "$WS_ROOT" != "$WS_CANONICAL" ] || [ "$REGISTERED_ROOT" != "$WS_CANONICAL" ]; then
+        EXPECTED_REPO="$(cd "$REPO_DIR/.jj/repo" 2>/dev/null && pwd -P || true)"
+        WS_REPO_PTR="$(cat "$WS_DIR/.jj/repo" 2>/dev/null || true)"
+        WS_REPO="$(cd "$WS_DIR/.jj" && cd "$WS_REPO_PTR" 2>/dev/null && pwd -P || true)"
+        if [ -z "$REGISTERED_ROOT" ] || [ -z "$EXPECTED_REPO" ] || [ "$WS_ROOT" != "$WS_CANONICAL" ] || [ "$REGISTERED_ROOT" != "$WS_CANONICAL" ] || [ "$WS_REPO" != "$EXPECTED_REPO" ]; then
             echo "❌ Existing directory $WS_DIR is not a valid Jujutsu workspace" >&2
             exit 1
         fi

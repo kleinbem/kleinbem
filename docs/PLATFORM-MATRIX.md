@@ -83,8 +83,8 @@ This document tracks which packages in the kleinbem fleet are platform-specific 
 ### Platform Detection in Nix
 
 ```nix
-# Check build platform
-lib.optionals (pkgs.stdenv.buildPlatform.system != "aarch64-linux") [
+# Check host platform
+lib.optionals (pkgs.stdenv.hostPlatform.system != "aarch64-linux") [
   # Historical example (reverted in nix-config#763): waypipe was x86_64-only
   waypipe
 ]
