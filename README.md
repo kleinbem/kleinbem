@@ -1,41 +1,45 @@
 # Martin Kleinberger
 
-I specialize in **systems architecture, declarative infrastructure, and local AI/LLM runtime tooling**. With 20+ years across enterprise systems and Linux environments, my focus is on reproducible infrastructure, hardware-accelerated local inference, and agentic workflows.
+Rust and NixOS systems engineer building **constrained-hardware local LLM inference**, **reproducible AI benchmarks**, and **declarative Linux infrastructure**. Based in Ireland, with 20+ years of prior enterprise architecture and security delivery across Switzerland, Austria, Germany, and Ireland.
 
-Based in Ireland · [kleinbem.dev](https://kleinbem.dev) · [kleinbem-dev](https://github.com/kleinbem-dev)
-
----
-
-### 🚀 Standalone Products & Tooling ([@kleinbem-dev](https://github.com/kleinbem-dev))
-
-Reusable open-source tools and platforms built for community and production use:
-
-- **[cadre](https://github.com/kleinbem-dev/cadre)** — Private AI teammates on your own compute, powered by Goose over local inference (Ollama, Mesh-LLM).
-- **[revue](https://github.com/kleinbem-dev/revue)** — Nix-native AI PR code review engine with subscription fallback (Claude, Gemini, Ollama) and Forgejo support.
-- **[attic-ui](https://github.com/kleinbem-dev/attic-ui)** — Next-generation web UI and binary store inspector for Attic Nix binary caches.
-- **[nix-gantry](https://github.com/kleinbem-dev/nix-gantry)** — CI builds once; hosts fetch a manifest and atomically swap in a NixOS/systemd-nspawn container without on-host evaluation.
-- **[nix-detour](https://github.com/kleinbem-dev/nix-detour)** — Safe detour mechanism for Nix packages: hold broken unstable packages or run open upstream nixpkgs PRs until merged.
-- **[foyer](https://github.com/kleinbem-dev/foyer)** — Lightweight homelab portal and service launchpad for modern fleet setups.
+[kleinbem.dev](https://kleinbem.dev) · [Hugging Face](https://huggingface.co/kleinbem) · [YouTube](https://www.youtube.com/@kleinbem) · [@kleinbem-dev](https://github.com/kleinbem-dev) · [X](https://x.com/kleinbem)
 
 ---
 
-### 🌐 Upstream & Ecosystem
+### Local AI, Edge Inference & Open Benchmarks
 
-- **[NixOS / nixpkgs](https://github.com/NixOS/nixpkgs)** — Co-maintainer in `nixpkgs` (`maintainers.kleinbem`), packaging distributed inference and agentic tooling (`goose-cli`, `buzz-cli`, `mesh-llm`).
-- **[Mesh-LLM](https://github.com/Mesh-LLM/mesh-llm)** — Distributed LLM inference; contributed native runtime fixes, model caching, and multi-platform GPU CI test harnesses.
-- **[ggml-org / llama.cpp](https://github.com/ggml-org/llama.cpp)** — Contributor to local LLM inference runtimes.
-- **[Block / Buzz](https://github.com/block/buzz)** — Hive-mind communication & agent orchestration; Nix packaging, relay, and runner fixes.
-- **Home Assistant** — Local automation, voice pipelines, and Model Context Protocol (MCP) integrations.
-
----
-
-### 🛠 Core Competencies & Stack
-
-- **Declarative Infrastructure & Fleets:** NixOS, OpenWrt, unified multi-host inventory, Disko, sops-nix, and Jujutsu (`jj`).
-- **Edge AI & Local Inference:** Hardware acceleration (CUDA, ROCm, Vulkan, Jetson Orin), local model hosting, and distributed inference.
-- **Agent Protocols & Automation:** Tool-calling runtimes, Model Context Protocol (MCP), and multi-agent VCS automation.
-- **Languages & Frameworks:** Rust, Nix, Svelte / SvelteKit, TypeScript, Python, Bash.
+- **[layerstream-plugin](https://github.com/kleinbem/layerstream-plugin)** — Out-of-core GGUF layer-streaming inference engine and Mesh-LLM v3 plugin built on stock, unpatched `llama.cpp` (CUDA, Vulkan, Metal; dense & sparse MoE with TinyLFU expert caching; 0 MB idle VRAM; native Python & Node.js bindings). Verified on an 8 GB Jetson Orin Nano across 130 bare-metal runs with hardware power telemetry ([HF Space](https://huggingface.co/spaces/kleinbem/layerstream-benchmarks) · [Dataset](https://huggingface.co/datasets/kleinbem/layerstream-orin-nano-benchmarks)).
+- **[hf-bench](https://github.com/kleinbem/hf-bench)** — Nix-reproducible `llama.cpp` `imatrix` quantization, exact FP16 logit KL-divergence evaluation, and Jetson Orin Nano INA3221 power/throughput benchmarking ([Edge Pareto Space](https://huggingface.co/spaces/kleinbem/edge-llm-pareto) · [Dataset](https://huggingface.co/datasets/kleinbem/edge-llm-benchmarks)).
+- **[asr-to-tool-bench](https://github.com/kleinbem/asr-to-tool-bench)** — Open benchmark evaluating local LLM tool-calling reliability on noisy Whisper/`buzz` voice transcripts vs. clean text across 36 paired scenarios ([HF Space](https://huggingface.co/spaces/kleinbem/asr-to-tool-bench)).
+- **[mesh-dev-plugin](https://github.com/kleinbem/mesh-dev-plugin)** — Zero-GPU developer, fault-injection, and live exchange-inspection test plugin (`< 5 MB` RSS) for Mesh-LLM.
+- **[meet-cue](https://github.com/kleinbem/meet-cue)** — 100% local Linux meeting copilot (dual-channel PipeWire capture, CPU Whisper STT, and Mesh-LLM streaming cues).
 
 ---
 
-📫 **Get in touch:** `martin.kleinberger@gmail.com` · [kleinbem.dev](https://kleinbem.dev)
+### Upstream Open Source
+
+- **[Mesh-LLM](https://github.com/Mesh-LLM/mesh-llm)** & **[Skippy](https://github.com/Mesh-LLM/skippy)** — Active contributor (69 merged PRs across `mesh-llm` and `skippy`): plugin runtime, `exclusive_gpu` handoff, cross-platform reliability, and NixOS packaging. Listed contributor on the AAIF Sandbox proposal.
+- **[NixOS / nixpkgs](https://github.com/NixOS/nixpkgs)** — Package maintainer (`maintainers.kleinbem`): added and maintain `mesh-llm`, `skippy-native-runtime`, `nixos/mesh-llm`, `pi-acp`, and co-maintain `buzz-cli`.
+- **[ggml-org / llama.cpp](https://github.com/ggml-org/llama.cpp)** — Upstream contributor working on zero-patch tensor enumeration and separate context allocation hooks for out-of-core execution.
+- **[Block / Buzz](https://github.com/block/buzz)** — Packaging, NixOS/cross-platform test portability, and embedded Mesh integration fixes.
+
+---
+
+### Declarative Infrastructure & Dev Tooling ([@kleinbem-dev](https://github.com/kleinbem-dev))
+
+- **[nix-gantry](https://github.com/kleinbem-dev/nix-gantry)** — Build once in CI; hosts pull manifests and atomically swap `systemd-nspawn` NixOS containers with no on-host evaluation.
+- **[cadre](https://github.com/kleinbem-dev/cadre)** — Private AI teammates running Goose over local inference (Mesh-LLM / Ollama).
+- **[revue](https://github.com/kleinbem-dev/revue)** — Nix-native AI PR code review engine with multi-provider fallback and Forgejo support.
+- **[nix-detour](https://github.com/kleinbem-dev/nix-detour)** — Pin broken unstable packages or consume open `nixpkgs` PRs cleanly until upstream merges.
+- **[attic-ui](https://github.com/kleinbem-dev/attic-ui)** — Web UI and binary store inspector for Attic Nix caches.
+- **[coderabbit-steward](https://github.com/kleinbem-dev/coderabbit-steward)** — Coverage map, scheduler, and findings steward for CodeRabbit OSS.
+
+---
+
+### Stack
+
+- **Systems & AI:** Rust, C++/FFI (`llama.cpp`, `PyO3`, `napi-rs`), CUDA (`sm_87` Jetson Orin), Vulkan, Metal, MCP / ACP
+- **Infrastructure:** Nix / NixOS, OpenWrt, OpenTofu, Disko, `sops-nix`, `systemd-nspawn`, Jujutsu (`jj`)
+- **Web & Tooling:** TypeScript, SvelteKit, Python, Bash
+
+**Contact:** `martin.kleinberger@kleinbem.dev` · [kleinbem.dev](https://kleinbem.dev)
