@@ -1,6 +1,6 @@
 # Martin Kleinberger
 
-Rust and NixOS systems engineer building **constrained-hardware local LLM inference**, **reproducible AI benchmarks**, and **declarative Linux infrastructure**. Based in Ireland, with 20+ years of prior enterprise architecture and security delivery across Switzerland, Austria, Germany, and Ireland.
+Rust and NixOS systems engineer building **constrained-hardware local LLM inference**, **reproducible AI benchmarks**, and **declarative Linux infrastructure**. Based in Ireland, with 20+ years of prior international enterprise architecture and security delivery across 6 countries in Europe and Asia (Austria, Switzerland, Germany, Portugal, the Philippines, and Ireland).
 
 [kleinbem.dev](https://kleinbem.dev) · [Hugging Face](https://huggingface.co/kleinbem) · [YouTube](https://www.youtube.com/@kleinbem-dev) · [@kleinbem-dev](https://github.com/kleinbem-dev) · [X](https://x.com/kleinbem)
 
