@@ -28,6 +28,7 @@
   skills = "git@github.com:kleinbem/skills.git";
   mesh-llm-ci = "git@github.com:kleinbem/mesh-llm-ci.git";
   mesh-llm-gpu = "git@github.com:kleinbem/mesh-llm-gpu.git";
+  nixpkgs-review-gha = "git@github.com:kleinbem/nixpkgs-review-gha.git";
   mesh-dev-plugin = "git@github.com:kleinbem/mesh-dev-plugin.git";
   mesh-distill-plugin = "git@github.com:kleinbem/mesh-distill-plugin.git";
   hf-bench = "git@github.com:kleinbem/hf-bench.git";
