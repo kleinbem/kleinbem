@@ -33,7 +33,8 @@ just jj::ws-gc [filter]                    # reap empty ones after the PR merged
 
 ## VCS and pull requests
 
-- jj first (colocated with git). Raw `git` only for rescue.
+- jj first (colocated with git). Raw `git` only for rescue. When a skill written elsewhere says
+  `git` (the mattpocock/skills set does: `git log`, `git mv`, commits), use the jj equivalent.
 - Every default branch requires signed commits. jj signs with the YubiKey's no-touch key.
 - Every PR auto-merges: right after `gh pr create`, run `gh pr merge --auto --squash`. Public
   repos also require the CodeRabbit check and resolved conversations. CodeRabbit reviews only PRs
