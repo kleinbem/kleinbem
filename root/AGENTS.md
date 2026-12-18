@@ -42,6 +42,10 @@ just jj::ws-gc [filter]                    # reap empty ones after the PR merged
   Open a draft when a change must be held.
 - To bring a PR up to date use `gh pr update-branch` without `--rebase`: GitHub's rebase drops
   signatures.
+- Prefix external issue/PR links with `upstream:` or `tracking:` (`upstream: Owner/repo#N`) in
+  commits, PR bodies and comments. Never put `fix`/`closes`/`resolves` right before an external
+  link (even as a noun like `"Upstream fix:"`): squash-merge uses `PR_BODY` and GitHub auto-closes
+  the upstream PR.
 
 ## Code comments
 
