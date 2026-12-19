@@ -10,6 +10,7 @@
   nix-detour-fleet = "git@github.com:kleinbem/nix-detour-fleet.git";
   nix-devshells = "git@github.com:kleinbem/nix-devshells.git";
   nix-gantry = "git@github.com:kleinbem-dev/nix-gantry.git";
+  nix-surveyor = "git@github.com:kleinbem-dev/nix-surveyor.git";
   nix-hardware = "git@github.com:kleinbem/nix-hardware.git";
   nix-packages = "git@github.com:kleinbem/nix-packages.git";
   nix-omarchy = "git@github.com:kleinbem/nix-omarchy.git";
