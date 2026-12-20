@@ -220,12 +220,13 @@ ws-new repo name="" *args="":
 
 # List every open agent workspace fleet-wide (or filtered) with its @ state.
 [group("Agent workspaces")]
-ws-list filter="":
-    @ROOT={{ROOT}} bash {{ROOT}}/kleinbem/tools/run-jj-fleet.sh workspace-list {{filter}}
+ws-list filter="" *args="":
+    @ROOT={{ROOT}} bash {{ROOT}}/kleinbem/tools/run-jj-fleet.sh workspace-list {{filter}} {{args}}
 
 # Never touches real content; also reaps workspaces whose directory is gone.
 
 # Forget + delete workspaces with no work of their own older than --hours (default 4).
+# --name <ws> reaps only workspaces with that name, in every repo, at any age.
 [group("Agent workspaces")]
 ws-gc filter="" *args="":
     @ROOT={{ROOT}} bash {{ROOT}}/kleinbem/tools/run-jj-fleet.sh workspace-gc {{filter}} {{args}}

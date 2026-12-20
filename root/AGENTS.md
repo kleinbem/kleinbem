@@ -24,12 +24,12 @@ there leave commits and bookmarks behind.
 just jj::ws-new <repo> [name]              # <repo>.ws/<name>/ on main: cd there, then work
 just jj::ws-new <repo> <name> -r <change>  # move existing work out of the primary checkout
 just jj::ws-list [filter]                  # open workspaces and their @ state
-just jj::ws-gc [filter]                    # reap empty ones after the PR merged
+just jj::ws-gc --name <name>               # reap yours in every repo once its PRs merged
 ```
 
 - Claim the workspace before reading or editing the repo. Workspaces have no `.git`: use jj.
-- Finish from the workspace: describe, push, open the PR. After the merge, `just jj::ws-gc` and
-  `just pull-all` clean up. `just clean` (from the root) checks that nothing was left behind.
+- Finish from the workspace: describe, push, open the PR. After the merge,
+  `just jj::ws-gc --name <name>` and `just pull-all` clean up. `just clean` (from the root) checks that nothing was left behind.
 
 ## VCS and pull requests
 
