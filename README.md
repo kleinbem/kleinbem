@@ -19,7 +19,7 @@ Systems and AI infrastructure engineer unlocking **constrained and idle hardware
 
 ### Upstream Open Source
 
-- **[Mesh-LLM](https://github.com/Mesh-LLM/mesh-llm)** & **[Skippy](https://github.com/Mesh-LLM/skippy)** — Active contributor across `mesh-llm` and `skippy`: plugin runtime, `exclusive_gpu` handoff, idle-GPU post-training capture, cross-platform reliability, and NixOS packaging. Listed contributor on the AAIF Sandbox proposal.
+- **[Mesh-LLM](https://github.com/Mesh-LLM/mesh-llm)** & **[Skippy](https://github.com/Mesh-LLM/skippy)** — **Maintainer** (`Mesh-LLM`) and contributor (`Skippy`): plugin runtime, `exclusive_gpu` handoff, idle-GPU post-training capture, cross-platform reliability, and NixOS packaging. Listed on the AAIF Sandbox proposal.
 - **[NixOS / nixpkgs](https://github.com/NixOS/nixpkgs)** — Package maintainer (`maintainers.kleinbem`): added and maintain `mesh-llm`, `skippy-native-runtime`, `nixos/mesh-llm`, `pi-acp`, and co-maintain `buzz-cli`.
 - **[ggml-org / llama.cpp](https://github.com/ggml-org/llama.cpp)** — Upstream contributor working on zero-patch tensor enumeration and separate context allocation hooks for out-of-core execution.
 - **[Block / Buzz](https://github.com/block/buzz)** — Packaging, NixOS/cross-platform test portability, and embedded Mesh integration fixes.
