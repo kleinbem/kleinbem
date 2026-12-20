@@ -610,7 +610,13 @@ cmd_workspace_new() {
 }
 
 cmd_workspace_list() {
-    local filter="${1:-}" targets any=0
+    local filter="" only="" targets any=0
+    while [ $# -gt 0 ]; do
+        case "$1" in
+        --name) only="${2:?}"; shift 2 ;;
+        *) filter="$1"; shift ;;
+        esac
+    done
     targets=$(resolve_targets "$filter")
     gum style --border normal --padding "0 2" --border-foreground 212 --foreground 212 "🗂  Agent workspaces"
     local rows=("REPO	WORKSPACE	@ STATE	DIR")
@@ -620,9 +626,10 @@ cmd_workspace_list() {
         [ -d "$dir" ] || continue
         out=$(cd "$dir" && "$JJ_TOOLBOX/bin/jj-ws-list" --tsv 2>/dev/null) || continue
         [ -z "$out" ] && continue
-        any=1
         while IFS=$'\t' read -r wname state wroot; do
             [ -z "$wname" ] && continue
+            [ -n "$only" ] && [ "$wname" != "$only" ] && continue
+            any=1
             rows+=("$(printf '%s\t%s\t%.40s\t%s' "$repo" "$wname" "$state" "$wroot")")
         done <<<"$out"
     done
@@ -633,14 +640,20 @@ cmd_workspace_list() {
     fi
 }
 
+# --name WS reaps only workspaces called WS. Naming one says its work is
+# done, so the age minimum drops to 0 unless --hours is given.
 cmd_workspace_gc() {
-    local filter="" hours=4
+    local filter="" hours="" only=""
     while [ $# -gt 0 ]; do
         case "$1" in
         --hours) hours="${2:?}"; shift 2 ;;
+        --name) only="${2:?}"; shift 2 ;;
         *) filter="$1"; shift ;;
         esac
     done
+    [ -z "$hours" ] && { [ -n "$only" ] && hours=0 || hours=4; }
+    local name_args=()
+    [ -n "$only" ] && name_args=(--name "$only")
     local targets
     targets=$(resolve_targets "$filter")
     gum style --border normal --padding "0 2" --border-foreground 212 --foreground 212 "🧹 Agent workspace GC (age ≥ ${hours}h, no unmerged work or unsaved edits)"
@@ -650,7 +663,7 @@ cmd_workspace_gc() {
         local dir out
         dir="$(repo_path "$repo")"
         [ -d "$dir" ] || continue
-        out=$(cd "$dir" && "$JJ_TOOLBOX/bin/jj-ws-gc" --hours "$hours" 2>&1) || true
+        out=$(cd "$dir" && "$JJ_TOOLBOX/bin/jj-ws-gc" --hours "$hours" "${name_args[@]}" 2>&1) || true
         [ -z "$out" ] && continue
         while IFS= read -r line; do
             case "$line" in
