@@ -100,7 +100,7 @@ def _format_pub_date(raw: str) -> str:
 
 def parse_feed(xml_text: str, *, limit: int = MAX_POSTS) -> list[str]:
     """Extract up to `limit` Markdown bullets from an RSS 2.0 feed."""
-    root = ET.fromstring(xml_text)  # noqa: S314
+    root = ET.fromstring(xml_text)  # noqa: S314 — trusted HTTPS feed on ALLOWED_HOST with 1 MiB cap
     bullets: list[str] = []
     for item in root.findall("./channel/item"):
         title = (item.findtext("title") or "").strip()
@@ -125,7 +125,7 @@ def update_readme(readme_path: Path, bullets: list[str]) -> bool:
         )
     original = readme_path.read_text(encoding="utf-8")
     pattern = re.compile(
-        rf"({re.escape(START_MARKER)}\n)(.*?)(\n{re.escape(END_MARKER)})",
+        rf"({re.escape(START_MARKER)}\r?\n)(.*?)(?:\r?\n)?({re.escape(END_MARKER)})",
         flags=re.DOTALL,
     )
     if not pattern.search(original):
@@ -134,7 +134,7 @@ def update_readme(readme_path: Path, bullets: list[str]) -> bool:
         )
     replacement = "\n".join(bullets)
     updated = pattern.sub(
-        lambda m: f"{m.group(1)}{replacement}{m.group(3)}", original, count=1
+        lambda m: f"{m.group(1)}{replacement}\n{m.group(3)}", original, count=1
     )
     if updated == original:
         return False
