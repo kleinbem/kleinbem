@@ -38,6 +38,15 @@ Systems and AI infrastructure engineer unlocking **constrained and idle hardware
 
 ---
 
+### Latest Writing
+
+<!-- BLOG-POST-LIST:START -->
+- [Distilling a 35B MoE Mesh Into a 2.53 GiB 4B Model on an 8 GB Jetson Orin Nano](https://www.kleinbem.dev/blog/mesh-distill-plugin-orin-nano) (2026-12-13)
+- [Running 32B Dense and 30B MoE Models on an 8 GB Jetson Orin Nano with Stock llama.cpp](https://www.kleinbem.dev/blog/layerstream-orin-nano-benchmarks) (2026-12-04)
+<!-- BLOG-POST-LIST:END -->
+
+---
+
 ### Stack
 
 - **Systems & AI:** Rust, C++/FFI (`llama.cpp`, `PyO3`, `napi-rs`), CUDA (`sm_87` Jetson Orin), Vulkan, Metal, MCP / ACP
