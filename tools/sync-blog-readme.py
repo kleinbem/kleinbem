@@ -17,14 +17,17 @@ ALLOWED_HOST = "www.kleinbem.dev"
 START_MARKER = "<!-- BLOG-POST-LIST:START -->"
 END_MARKER = "<!-- BLOG-POST-LIST:END -->"
 MAX_POSTS = 5
+MAX_FEED_BYTES = 1_048_576
 
 
 def _fetch_rss(url: str, *, timeout_s: float = 15.0) -> str:
     current = url
     for _ in range(4):
         parts = urllib.parse.urlsplit(current)
-        if parts.scheme != "https" or not parts.netloc:
-            raise ValueError(f"Only HTTPS URLs are allowed: {current!r}")
+        if parts.scheme != "https" or parts.netloc.lower() != ALLOWED_HOST:
+            raise ValueError(
+                f"Only HTTPS URLs on {ALLOWED_HOST} are allowed: {current!r}"
+            )
         path = parts.path or "/"
         if parts.query:
             path = f"{path}?{parts.query}"
@@ -38,9 +41,11 @@ def _fetch_rss(url: str, *, timeout_s: float = 15.0) -> str:
             resp = conn.getresponse()
             status = resp.status
             location = resp.getheader("Location")
-            body = resp.read()
+            body = resp.read(MAX_FEED_BYTES + 1)
         finally:
             conn.close()
+        if len(body) > MAX_FEED_BYTES:
+            raise OSError(f"RSS feed exceeded {MAX_FEED_BYTES} bytes: {current}")
         if status in (301, 302, 303, 307, 308) and location:
             current = urllib.parse.urljoin(current, location)
             continue
