@@ -1,0 +1,48 @@
+name: Sync Latest Writing
+
+# Polls https://www.kleinbem.dev/rss.xml and opens a signed auto-merging PR
+# whenever a new blog post appears, keeping the GitHub profile README aligned.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 8 * * 1' # Mondays 08:30 UTC (after kleinbem-site sync)
+
+permissions: {}
+
+concurrency:
+  group: sync-blog-posts
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Update Latest Writing from kleinbem.dev RSS
+        run: PYTHONDONTWRITEBYTECODE=1 python3 tools/sync-blog-readme.py
+
+      - name: Mint App token for signed PR
+        id: pr-token
+        if: github.ref == 'refs/heads/main'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Open or update README PR
+        if: github.ref == 'refs/heads/main'
+        uses: kleinbem/actions/lock-pr@3c9d160f86dea7e660d3c3464b5e8cb68c492adc # v1.12.0
+        with:
+          token: ${{ steps.pr-token.outputs.token }}
+          lock-file: README.md
+          branch: sync-blog-posts
+          title: 'docs: sync latest writing from kleinbem.dev'
+          body: 'Automated sync of the Latest Writing section from https://www.kleinbem.dev/rss.xml.'
