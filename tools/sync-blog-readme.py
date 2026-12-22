@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import email.utils
+import html
 import http.client
 import re
 import sys
@@ -50,8 +51,36 @@ def _fetch_rss(url: str, *, timeout_s: float = 15.0) -> str:
 
 
 def _escape_md_title(title: str) -> str:
-    cleaned = " ".join(title.split())
-    return cleaned.replace("[", r"\[").replace("]", r"\]")
+    """Escape HTML and Markdown metacharacters so feed titles render literally."""
+    cleaned = html.escape(" ".join(title.split()), quote=False)
+    return re.sub(r"([\\\[\]`*_~])", r"\\\1", cleaned)
+
+
+def _sanitize_blog_url(link: str) -> str | None:
+    """Validate and percent-encode a canonical blog URL on ALLOWED_HOST."""
+    if not link or any(
+        ch.isspace() or ord(ch) < 0x20 or ord(ch) == 0x7F for ch in link
+    ):
+        return None
+    parsed = urllib.parse.urlsplit(link)
+    if (
+        parsed.scheme != "https"
+        or parsed.netloc.lower() != ALLOWED_HOST
+        or parsed.username
+        or parsed.password
+        or not parsed.path.startswith("/blog/")
+    ):
+        return None
+    raw_segments = [seg for seg in parsed.path.split("/") if seg]
+    if len(raw_segments) < 2 or raw_segments[0] != "blog":
+        return None
+    encoded_segments: list[str] = []
+    for seg in raw_segments:
+        decoded = urllib.parse.unquote(seg)
+        if decoded in {".", ".."} or "/" in decoded or "\\" in decoded:
+            return None
+        encoded_segments.append(urllib.parse.quote(decoded, safe="-._~"))
+    return f"https://{ALLOWED_HOST}/{'/'.join(encoded_segments)}"
 
 
 def _format_pub_date(raw: str) -> str:
@@ -72,16 +101,11 @@ def parse_feed(xml_text: str, *, limit: int = MAX_POSTS) -> list[str]:
         title = (item.findtext("title") or "").strip()
         link = (item.findtext("link") or "").strip()
         pub_date = (item.findtext("pubDate") or "").strip()
-        parsed = urllib.parse.urlsplit(link)
-        if (
-            not title
-            or parsed.scheme != "https"
-            or parsed.netloc.lower() != ALLOWED_HOST
-            or not parsed.path.startswith("/blog/")
-        ):
+        safe_url = _sanitize_blog_url(link)
+        if not title or safe_url is None:
             continue
         bullets.append(
-            f"- [{_escape_md_title(title)}]({link}){_format_pub_date(pub_date)}"
+            f"- [{_escape_md_title(title)}]({safe_url}){_format_pub_date(pub_date)}"
         )
         if len(bullets) >= limit:
             break
