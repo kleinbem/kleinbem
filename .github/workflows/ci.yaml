@@ -23,13 +23,13 @@ jobs:
 
       - name: Syntax check (bash -n)
         run: |
-          for script in tools/*.sh tests/*.sh; do
+          for script in tools/*.sh tools/jj-fleet/*.sh tests/*.sh; do
             bash -n "$script"
           done
 
       - name: ShellCheck
         run: |
-          shellcheck -e SC1091,SC2015 -s bash tools/*.sh tests/*.sh
+          shellcheck -e SC1091,SC2015 -s bash tools/*.sh tools/jj-fleet/*.sh tests/*.sh
 
   test:
     runs-on: ubuntu-latest

@@ -18,7 +18,7 @@ flowchart LR
 |---|---|---|
 | `repos.nix` | Master list of every fleet repository and its GitHub remote URL. | `repos.nix` |
 | `.just/common.just`, `.just/jj.just` | Canonical fleet-wide `just` recipes symlinked into conductor repositories. | `.just/common.just`, `.just/jj.just` |
-| `tools/jj-fleet.sh` | Fleet dashboard and batch fan-out driver delegating per-repo work to `jj-toolbox`. | `tools/jj-fleet.sh` |
+| `tools/jj-fleet.sh`, `tools/jj-fleet/` | Fleet dashboard dispatcher (`tools/jj-fleet.sh`) and sourced command modules (`status.sh`, `sync.sh`, `workspace.sh`) delegating per-repo work to `jj-toolbox`. | `tools/jj-fleet.sh`, `tools/jj-fleet/` |
 | `flake.nix` | Packages the fleet dashboard tooling cleanly with Nix. | `flake.nix` |
 
 ## Invariants

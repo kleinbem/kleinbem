@@ -40,6 +40,9 @@
           pkgs.diffutils # cmp (link-root-files.sh)
           pkgs.util-linux # column
         ];
+        runtimeEnv = {
+          JJ_FLEET_LIB_DIR = "${./tools/jj-fleet}";
+        };
         text = builtins.readFile ./tools/jj-fleet.sh;
       };
     in
