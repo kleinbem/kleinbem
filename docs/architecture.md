@@ -1,27 +1,44 @@
-# Architecture
-
-High-level hub layout and fleet fan-out design for `kleinbem`.
-
-## System Overview
+# Architecture — kleinbem Fleet Hub
 
 ```mermaid
-flowchart LR
-  Manifest["repos.nix (Fleet Repo SSOT)"] --> Dashboard["tools/jj-fleet.sh (Multi-Repo Fan-Out)"]
-  Just[".just/common.just + .just/jj.just"] --> Conductors["Symlinked into nix/ & openwrt/ conductors"]
-  Just --> Dashboard
-  Dashboard --> Toolbox["jj-toolbox (cwd-scoped scripts)"]
+flowchart TB
+  Hub["kleinbem (Fleet Hub: repos.nix, .just/, jj-fleet)"]
+  Hub --> NixCond["nix (NixOS Conductor + OpenTofu IaC)"]
+  Hub --> OwrtCond["openwrt (Router Conductor)"]
+
+  NixCond --> NixCfg["nix-config (Hosts, Users, inventory.nix, Ground-Truth Docs)"]
+  NixCfg --> Presets["nix-presets (Containers & Bundles)"]
+  NixCfg --> Gantry["nix-gantry (Standalone Container Updater)"]
+  NixCfg --> Pkgs["nix-packages + nix-hardware + nix-omarchy + nix-devshells"]
+
+  OwrtCond --> OwrtCfg["openwrt-config (Ansible)"]
+  OwrtCond --> OwrtBld["openwrt-builder (Firmware Images)"]
+
+  subgraph Quality["Fleet-Wide Quality & ArjanCodes Enforcement"]
+    Actions["kleinbem/actions (fleet-lint: doc-paths, ruff, deadnix, shellcheck, zizmor)"]
+    Skills["kleinbem/skills (arch-review, code-metrics.py, visual-audit.mjs)"]
+    WebCfg["kleinbem/web-config (Shared Semantic Tokens & Contrast Contract)"]
+    Revue["kleinbem-dev/revue (Automated PR Review)"]
+    Surveyor["kleinbem-dev/nix-surveyor (Option/Import/Revdep Indexer)"]
+  end
+
+  Quality -.->|enforces| NixCfg
+  Quality -.->|enforces| OwrtCfg
+  Quality -.->|enforces| Hub
 ```
 
-## Layout & Key Entry Points
+## Components
 
-| Path | Role | Key Entry Points |
+| Component | Purpose | Key Files |
 |---|---|---|
-| `repos.nix` | Master list of every fleet repository and its GitHub remote URL. | `repos.nix` |
-| `.just/common.just`, `.just/jj.just` | Canonical fleet-wide `just` recipes symlinked into conductor repositories. | `.just/common.just`, `.just/jj.just` |
-| `tools/jj-fleet.sh`, `tools/jj-fleet/` | Fleet dashboard dispatcher (`tools/jj-fleet.sh`) and sourced command modules (`status.sh`, `sync.sh`, `workspace.sh`) delegating per-repo work to `jj-toolbox`. | `tools/jj-fleet.sh`, `tools/jj-fleet/` |
-| `flake.nix` | Packages the fleet dashboard tooling cleanly with Nix. | `flake.nix` |
+| Repo Atlas | Authoritative list of fleet repositories and clone URLs used by conductor fan-out recipes. | `repos.nix` |
+| Shared Just Modules | Reusable fleet-wide recipes (`jj`, `maintenance`, `dev`, `ship-all`) consumed by all conductors. | `.just/` |
+| Fleet Dashboard CLI | Modular Jujutsu fleet status, sync, and workspace manager packaged via `flake.nix`. | `tools/jj-fleet.sh`, `tools/jj-fleet/status.sh`, `tools/jj-fleet/sync.sh`, `tools/jj-fleet/workspace.sh`, `flake.nix` |
+| Automated Tests | Unit and integration tests covering `jj-fleet` and shared helper scripts. | `tests/` |
+| Fleet Enforcement Layer | Cross-repo quality gates (`kleinbem/actions`, `kleinbem/skills`, `kleinbem/web-config`, `kleinbem-dev/revue`, `kleinbem-dev/nix-surveyor`) ensuring every active repo maintains cohesive modules, deterministic tests, verified `docs/architecture.md`, and semantic theme/a11y parity. | `AGENTS.md`, `docs/architecture.md` |
 
 ## Invariants
 
-1. **Single repo manifest:** `repos.nix` is the sole list of fleet repositories used by bootstrap, sync, and dashboard recipes.
-2. **Delegation over duplication:** Per-repo VCS logic lives in `jj-toolbox`; `tools/jj-fleet.sh` only handles fleet-wide fan-out and aggregation.
+1. **Conductor separation:** `kleinbem` orchestrates cross-repo tooling; `nix` owns NixOS/OpenTofu IaC; `openwrt` owns router firmware and Ansible config.
+2. **Workspace isolation:** Concurrent sessions always operate in dedicated `<repo>.ws/<name>` Jujutsu workspaces rather than primary checkouts.
+3. **Zero stale docs:** Every repo's `AGENTS.md` and `docs/architecture.md` paths are checked on every PR by `kleinbem/actions`'s `doc-paths` linter.
