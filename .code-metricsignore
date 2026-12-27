@@ -1,2 +1,3 @@
-# Generated lockfiles excluded from code-metrics hotspots
+.git/
+.jj/
 flake.lock
