@@ -43,4 +43,5 @@
   revue = "git@github.com:kleinbem-dev/revue.git";
   foyer = "git@github.com:kleinbem-dev/foyer.git";
   attic-ui = "git@github.com:kleinbem-dev/attic-ui.git";
+  envoi = "git@github.com:kleinbem-dev/envoi.git";
 }
