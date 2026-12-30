@@ -31,7 +31,6 @@
   mesh-llm-gpu = "git@github.com:kleinbem/mesh-llm-gpu.git";
   nixpkgs-review-gha = "git@github.com:kleinbem/nixpkgs-review-gha.git";
   mesh-dev-plugin = "git@github.com:kleinbem/mesh-dev-plugin.git";
-  mesh-distill-plugin = "git@github.com:kleinbem/mesh-distill-plugin.git";
   hf-bench = "git@github.com:kleinbem/hf-bench.git";
   chrome-open-in-app = "git@github.com:kleinbem/chrome-open-in-app.git";
   aur-packages = "git@github.com:kleinbem/aur-packages.git";
